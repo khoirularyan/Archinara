@@ -44,7 +44,7 @@ export async function GET() {
         const action = actions[Math.floor(Math.random() * actions.length)];
         const object = objects[Math.floor(Math.random() * objects.length)];
         const reason = reasons[Math.floor(Math.random() * reasons.length)];
-        const priority = priorities[Math.floor(Math.random() * priorities.length)];
+        const priority = priorities[Math.floor(Math.random() * priorities.length)] || "MEDIUM";
 
         const title = `${adjective}: ${action} ${object}`;
         const description = `Task ini harus dikerjakan ${reason}. Jangan lupa berdoa sebelum mulai! 🙏`;
@@ -53,7 +53,7 @@ export async function GET() {
             title,
             description,
             priority,
-            emoji: priorityEmojis[priority],
+            emoji: priorityEmojis[priority] || "🤔",
             funFact: `Fun fact: ${Math.floor(Math.random() * 100)}% developer setuju bahwa task ini ${Math.random() > 0.5 ? 'penting' : 'bisa ditunda'} 😄`
         });
     } catch (error) {

@@ -4,8 +4,9 @@ import { prisma } from '@/lib/prisma';
 // GET /api/work/reviews/[id] - Get single review
 export async function GET(
     request: NextRequest,
-    { params }: { params: { id: string } }
+    props: { params: Promise<{ id: string }> }
 ) {
+    const params = await props.params;
     try {
         const review = await prisma.workReview.findUnique({
             where: { id: params.id },
@@ -60,8 +61,9 @@ export async function GET(
 // PATCH /api/work/reviews/[id] - Update review
 export async function PATCH(
     request: NextRequest,
-    { params }: { params: { id: string } }
+    props: { params: Promise<{ id: string }> }
 ) {
+    const params = await props.params;
     try {
         const body = await request.json();
         const { rating, comment, status } = body;
@@ -130,8 +132,9 @@ export async function PATCH(
 // DELETE /api/work/reviews/[id] - Delete review
 export async function DELETE(
     request: NextRequest,
-    { params }: { params: { id: string } }
+    props: { params: Promise<{ id: string }> }
 ) {
+    const params = await props.params;
     try {
         // Check if review exists
         const existingReview = await prisma.workReview.findUnique({

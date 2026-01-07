@@ -64,21 +64,42 @@ export async function GET() {
         }));
 
         // Get top performers by category
-        const topCreator = leaderboard.reduce((max, user) =>
-            user.stats.tasksCreated > max.stats.tasksCreated ? user : max
-            , leaderboard[0]);
+        // Get top performers by category
+        // Define a base type for what we expect in the highlighted stats
+        type HighlightUser = { name: string | null; stats: { tasksCreated: number; tasksCompleted: number; comments: number; projects: number } };
 
-        const topCompleter = leaderboard.reduce((max, user) =>
-            user.stats.tasksCompleted > max.stats.tasksCompleted ? user : max
-            , leaderboard[0]);
+        // Default empty stats if there are no users
+        const emptyUser: HighlightUser = { name: "N/A", stats: { tasksCreated: 0, tasksCompleted: 0, comments: 0, projects: 0 } };
 
-        const topCommenter = leaderboard.reduce((max, user) =>
-            user.stats.comments > max.stats.comments ? user : max
-            , leaderboard[0]);
+        let topCreator: HighlightUser = emptyUser;
+        let topCompleter: HighlightUser = emptyUser;
+        let topCommenter: HighlightUser = emptyUser;
+        let topCollaborator: HighlightUser = emptyUser;
 
-        const topCollaborator = leaderboard.reduce((max, user) =>
-            user.stats.projects > max.stats.projects ? user : max
-            , leaderboard[0]);
+        if (leaderboard.length > 0) {
+            topCreator = leaderboard.reduce((max, user) =>
+                user.stats.tasksCreated > (max?.stats.tasksCreated ?? 0) ? user : max
+                , leaderboard[0]) as unknown as HighlightUser;
+
+            topCompleter = leaderboard.reduce((max, user) =>
+                user.stats.tasksCompleted > (max?.stats.tasksCompleted ?? 0) ? user : max
+                , leaderboard[0]) as unknown as HighlightUser;
+
+            topCommenter = leaderboard.reduce((max, user) =>
+                user.stats.comments > (max?.stats.comments ?? 0) ? user : max
+                , leaderboard[0]) as unknown as HighlightUser;
+
+            topCollaborator = leaderboard.reduce((max, user) =>
+                user.stats.projects > (max?.stats.projects ?? 0) ? user : max
+                , leaderboard[0]) as unknown as HighlightUser;
+        } else {
+            // Default empty stats if there are no users
+            const emptyUser = { name: "N/A", stats: { tasksCreated: 0, tasksCompleted: 0, comments: 0, projects: 0 } };
+            topCreator = emptyUser;
+            topCompleter = emptyUser;
+            topCommenter = emptyUser;
+            topCollaborator = emptyUser;
+        }
 
         return NextResponse.json({
             leaderboard: rankedLeaderboard,

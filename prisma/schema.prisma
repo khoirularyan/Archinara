@@ -141,6 +141,9 @@ model User {
   
   // Notifications
   notifications Notification[]
+  
+  // Reviews
+  reviewsGiven WorkReview[] @relation("Reviewer")
 
   @@map("users")
 }
@@ -198,6 +201,7 @@ model Task {
   createdBy  User  @relation("TaskCreator", fields: [createdById], references: [id])
 
   comments Comment[]
+  review   WorkReview?
 
   @@map("tasks")
 }
@@ -263,4 +267,20 @@ model Notification {
   @@index([userId, read])
   @@index([userId, createdAt])
   @@map("notifications")
+}
+
+model WorkReview {
+  id        String   @id @default(cuid())
+  rating    Int
+  comment   String?
+  status    String   @default("PENDING")
+  taskId    String   @unique
+  reviewerId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  task     Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  reviewer User @relation("Reviewer", fields: [reviewerId], references: [id])
+
+  @@map("work_reviews")
 }

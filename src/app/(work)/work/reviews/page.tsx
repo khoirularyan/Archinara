@@ -13,6 +13,7 @@ interface Task {
         id: string;
         name: string | null;
         email: string;
+        image: string | null;
     } | null;
     project: {
         id: string;
@@ -206,16 +207,14 @@ export default function ReviewsPage() {
                                     setEditingReview(null);
                                     setSelectedTask('');
                                 }}
-                                initialData={
-                                    editingReview
-                                        ? {
-                                            rating: editingReview.rating,
-                                            comment: editingReview.comment || '',
-                                            status: editingReview.status,
-                                        }
-                                        : undefined
-                                }
-                                reviewId={editingReview?.id}
+                                {...(editingReview ? {
+                                    initialData: {
+                                        rating: editingReview.rating,
+                                        comment: editingReview.comment || '',
+                                        status: editingReview.status,
+                                    },
+                                    reviewId: editingReview.id
+                                } : {})}
                             />
                         )}
                     </div>
